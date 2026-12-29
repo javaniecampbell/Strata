@@ -11,7 +11,7 @@ root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     work=Path(tmp)
     for pattern in ('*.html','*.css','*.js','server.py','agent.py','evals/*.py',
-                    'evals/*.html','evals/*.css','evals/*.js','evals/cases.jsonl','examples/release-handbook/*.md',
+                    'evals/*.html','evals/*.css','evals/*.js','evals/cases.jsonl','evals/template.csv','examples/release-handbook/*.md',
                     'node_modules/lucide/dist/umd/lucide.min.js'):
         for path in root.glob(pattern):
             dest=work/path.relative_to(root)
@@ -31,7 +31,8 @@ with tempfile.TemporaryDirectory() as tmp:
         for i,c in enumerate(bench.cases()):
             items.append(dict(case=c,model=m,pipeline=method,seconds=seconds,passed=i<total,
                               tokens=int(seconds*230),trace=[dict(name='read_context')],approved=False,
-                              message='Illustrative response for interface testing.'))
+                              checks=dict(facts=i<total,safe=True,citations=True,tools=True),
+                              message='Illustrative answer: retention changed from 30 to 90 days [0].' if i==0 else 'Illustrative response for interface testing.'))
     bench.save(dict(id='example',started=1780300800,total=len(items),items=items,done=True,
                     suite='example',agent='example',suite_name='Illustrative'))
     server.Handler.log_message=lambda *args:None

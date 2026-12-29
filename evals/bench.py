@@ -9,14 +9,11 @@ mutex=threading.Lock()
 active=threading.Lock()
 PIPELINES=['dynamic','context-first']
 
-def cases(suite='synthetic'):
-    if suite not in ('synthetic','private'):raise ValueError('Unknown suite')
-    path=HERE/'private'/'cases.jsonl' if suite=='private' else HERE/'cases.jsonl'
-    return [json.loads(s) for s in path.read_text(encoding='utf-8-sig').splitlines() if s.strip()]
+from evals import library
+cases=library.read
 
 def evaluate(case,model,pipeline):
-    docs=[dict(name=name,lines=[dict(t=t,n=i+1,s='Sample',p=1) for i,t in enumerate(case[key])]) for name,key in [('Original','before'),('Revised','after')]]
-    rows=server.compare(docs,0,1)
+    docs,rows=library.align(case)
     start=time.monotonic()
     item=dict(case=case,model=model,pipeline=pipeline,passed=False,trace=[],tokens=0,message='',approved=False)
     try:
@@ -99,12 +96,51 @@ def training():
             yield json.dumps(dict(messages=[dict(role='system',content='Review the changes. Cite zero-based aligned row IDs in square brackets.'),
                         dict(role='user',content=prompt),dict(role='assistant',content=item['message'])]),ensure_ascii=False)
 
+def dashboard(run_id=None, page=1, size=10, result='all', detail=None):
+    """Keep traces, answers and source text out of list responses."""
+    if size not in (5,10,25,50): raise ValueError('Unsupported page size')
+    history=[]
+    approved=set()
+    selected=None
+    for report in reports():
+        history.append({k:report.get(k) for k in ('id','started','suite_name')})
+        approved.update(x['case']['id'] for x in report['items'] if x['approved'])
+        if selected is None and (not run_id or run_id==report['id']):
+            selected=report
+    if detail is not None:
+        if not selected or not 0<=detail<len(selected['items']):raise ValueError('Result not found')
+        return selected['items'][detail]
+    data=dict(history=history,approved=len(approved),models=agent.models(),pipelines=PIPELINES,run=None)
+    if not selected:return data
+    groups={}
+    visible=[]
+    for index,x in enumerate(selected['items']):
+        key=(x['model'],x['pipeline'])
+        g=groups.setdefault(key,dict(model=key[0],pipeline=key[1],n=0,time=0,tokens=0,calls=0,errors=0,**{'pass':0}))
+        g['n']+=1
+        g['pass']+=int(x['passed'])
+        g['time']+=x['seconds']
+        g['tokens']+=x['tokens']
+        g['calls']+=len(x['trace'])
+        g['errors']+=int(bool(x.get('error')))
+        if result=='all' or (result=='pass' and x['passed']) or (result=='fail' and not x['passed']):
+            visible.append(dict(index=index,id=x['case']['id'],split=x['case']['split'],
+                                **{k:x[k] for k in ('model','pipeline','passed','approved','seconds')}))
+    for g in groups.values():
+        g['rate']=g['pass']/g['n']
+        g['time']/=g['n']
+    page=max(1,min(page,(len(visible)+size-1)//size))
+    data.update(run={k:v for k,v in selected.items() if k!='items'},completed=len(selected['items']),
+                ranking=sorted(groups.values(),key=lambda g:(-g['rate'],g['time'])),page=page,
+                count=len(visible),items=visible[(page-1)*size:page*size])
+    return data
+
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('--models',nargs='+',required=True)
     parser.add_argument('--pipelines',nargs='+',default=['dynamic'])
-    parser.add_argument('--suite',choices=['private','synthetic'],default='synthetic')
+    parser.add_argument('--suite',default='synthetic')
     parser.add_argument('--reuse')
     args=parser.parse_args()
     if args.models==['verified']:

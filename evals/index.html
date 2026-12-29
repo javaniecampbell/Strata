@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Evaluations · Strata</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/evals/dashboard.css"><script defer src="/icons.js"></script><script defer src="/evals/ui.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><title>Evaluations · Strata</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/evals/dashboard.css"><script defer src="/icons.js"></script><script defer src="/evals/ui.js"></script><script defer src="/evals/cases.js"></script></head>
 <body>
 <header><strong class="brand"><b><i data-lucide="layers"></i></b>Strata</strong><span class="divider"></span><a class="evalLink" href="/"><i data-lucide="arrow-left"></i>Workbench</a><div class="grow"></div><a class="evalLink" id="export" href="/training" download="approved.jsonl"><i data-lucide="download"></i>Export approved</a></header>
 <section>
-<div class="line"><div><div class="eyebrow">AZURE AI FOUNDRY</div><h1>Evaluation dashboard</h1></div><div class="grow"></div><select id="history" aria-label="Run history"></select><button class="primary" id="new"><i data-lucide="play"></i>New run</button></div>
+<div class="line"><div><div class="eyebrow">AZURE AI FOUNDRY</div><h1>Evaluation dashboard</h1></div><div class="grow"></div><select id="history" aria-label="Run history"></select><button id="library"><i data-lucide="list-plus"></i>Case library</button><button class="primary" id="new"><i data-lucide="play"></i>New run</button></div>
 <div id="status"></div><div id="board"></div>
-</section><dialog id="modal"></dialog>
+</section><dialog id="drawer" aria-label="Case library"></dialog><dialog id="modal"></dialog>
 </body></html>

@@ -144,6 +144,9 @@ class Handler(BaseHTTPRequestHandler):
                 size=int(self.headers['Content-Length'])
                 if size>25000000: raise ValueError('Max 25 MB')
                 body=self.rfile.read(size)
+                if url.path=='/cases':
+                    from evals import library
+                    return self.reply(library.append(**json.loads(body)))
                 if url.path=='/run':
                     from evals import bench
                     payload=json.loads(body)
@@ -155,6 +158,14 @@ class Handler(BaseHTTPRequestHandler):
                 if url.path=='/upload':
                     upload(q['project'],q['name'],body)
                     return self.reply(True)
+            elif url.path=='/dashboard':
+                from evals import bench
+                return self.reply(bench.dashboard(q.get('run'),int(q.get('page',1)),int(q.get('size',10)),
+                                                  q.get('result','all'),int(q['item']) if 'item' in q else None))
+            elif url.path=='/cases':
+                from evals import library
+                if 'suite' in q:return self.reply(library.read(q['suite']))
+                return self.reply(library.suites())
             elif url.path in ('/reports','/training'):
                 from evals import bench
                 if url.path=='/training':
@@ -163,9 +174,9 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path=='/projects':
                 with lock:
                     return self.reply([dict(name=name,docs=[dict(name=d['name'],file=d['file']) for d in documents(path)]) for name,path in projects().items()])
-            elif url.path in ('/','/review','/home.js','/home.css','/evals/index.html','/evals/ui.js','/evals/dashboard.css','/app.js','/style.css','/icons.js'):
+            elif url.path in ('/','/review','/home.js','/home.css','/evals/index.html','/evals/ui.js','/evals/cases.js','/evals/template.csv','/evals/dashboard.css','/app.js','/style.css','/icons.js'):
                 file='node_modules/lucide/dist/umd/lucide.min.js' if url.path=='/icons.js' else 'index.html' if url.path=='/review' else url.path[1:] or 'home.html'
-                return self.reply((ROOT/file).read_bytes(),{'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css'}[Path(file).suffix])
+                return self.reply((ROOT/file).read_bytes(),{'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.csv':'text/csv; charset=utf-8'}[Path(file).suffix])
             import agent
             if url.path=='/models': return self.reply(agent.models())
             ps=projects()
