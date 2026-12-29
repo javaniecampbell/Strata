@@ -80,7 +80,8 @@ def historical(commit,parents):
 
 
 def working():
-    return {n:(ROOT/path(n)).read_bytes() for n in FILES}
+    # Compare the working copy using the same LF representation as Git's index.
+    return {n:(ROOT/path(n)).read_bytes().replace(b'\r\n',b'\n') for n in FILES}
 
 
 def append(name,cells):

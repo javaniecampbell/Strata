@@ -8,3 +8,4 @@ Only the first entry is a tagged release. Unreleased rows are local checkpoints.
 | 2026-12-29 | Unreleased | checkpoint | 903049f | CR-006, CR-007, CR-008, CR-009, CR-010 | [Multi-version workspace, broader evaluation support and portable checks](../CHANGELOG.md#unreleased--changes-since-v100) |
 | 2026-12-29 | Unreleased | checkpoint | 3fc4a9b | CR-011 | [Release handbook sample](../examples/release-handbook/) |
 | 2026-12-29 | Unreleased | checkpoint | e83f587 | CR-012, CR-013, CR-014 | [Case library](../handbook/03-cases.md), [handbook](../handbook/README.md) and [CI](../handbook/08-ci-release.md) |
+| 2026-12-29 | Unreleased | checkpoint | 654c516 | CR-002, CR-016 | Complete walkthrough references and [append-only project records](README.md). [Release notes](../CHANGELOG.md#unreleased--changes-since-v100) |

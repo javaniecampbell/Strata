@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from scripts import records
 
 
@@ -33,6 +34,10 @@ class RecordPolicy(unittest.TestCase):
         self.end['sessions'] += self.event.replace(b'CR-001',b'UNKNOWN')
         with self.assertRaisesRegex(ValueError,'unknown request'):
             records.check_change(self.start,self.end)
+
+    def test_windows_worktree_uses_git_line_endings(self):
+        with patch('pathlib.Path.read_bytes',return_value=b'first\r\nsecond\n'):
+            self.assertEqual(records.working()['sessions'],b'first\nsecond\n')
 
     def test_malformed_row_rejected(self):
         self.end['requests'] += b'| incomplete |\n'
