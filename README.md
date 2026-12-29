@@ -1,30 +1,110 @@
 # Strata
 
-Run `npm ci` once, then `npm start`. Open [the workbench](http://127.0.0.1:8731/) or [Evaluations](http://127.0.0.1:8731/evals/index.html). Requires Python 3.11+, Node.js and Poppler's pdftotext on PATH. This is a single-user loopback app. Keep it off public networks.
+**Compare document revisions, trace each change to its source, and measure how well an AI reviewer explains it.**
 
-## Compare revisions
+Strata is a local workbench for policy, engineering and operations teams. Select two or more revisions, inspect the edits in aligned columns, or collapse the entire history into one annotated document. When you need an explanation, the assistant can retrieve individual lines and show the tool calls behind its answer.
 
-- The initial project reads docs/. Import accepts selectable-text PDFs, Markdown and UTF-8 text up to 25 MB each. Enter a new project name to create projects/<name>/. Raw files stay local. Existing filenames cannot be overwritten. Identical content appears once.
-- Revision order uses the first Version number near the beginning of a document, falling back to natural filename order. Original and Revised default to the last two. Click a document title to verify the source. Click a line number for its PDF page.
-- Side by side aligns extracted nonblank lines against the original with SequenceMatcher and highlights changed words. J and K navigate changes. Start walkthrough groups consecutive changes in one section. Converged groups identical text across revisions at each original anchor. Strikethrough indicates absence from the latest revision. Hover a change for per-version evidence.
-- PDF wrapping, tables and moved paragraphs can produce apparent edits. Line numbers are sequential after whitespace normalization and removal of recurring policy headers and footers. Section detection is heuristic. Replacement blocks pair lines by position. Insertions are grouped at original anchors in target order. Images, scans, layout, signatures and handwritten edits require checking the source.
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [Review agent](#review-agent) · [Evaluation lab](#evaluation-lab) · [Contributing](CONTRIBUTING.md)
+
+![Two release handbook revisions with word-level edits, section counts and a guided walkthrough](assets/public/review.png)
+
+## Quick start
+
+Install Python 3.11 or later and Node.js 22 or later. For PDF imports, install [Poppler](https://poppler.freedesktop.org/) and put `pdftotext` on your PATH. The built-in sample uses Markdown and runs without cloud credentials.
+
+```sh
+npm ci
+npm start
+```
+
+1. Open [Projects](http://127.0.0.1:8731/) and choose **Try a sample project**. Strata creates four local editions of a fictional release handbook.
+2. Select two or more editions and click **Compare versions**. Use the **versions** button to change the selection during review.
+3. Press **J** or **K** to move between changes. Click a line number to inspect the original source. Hover a changed line for version and page references.
+4. Switch to **Converged** to follow a requirement across revisions. **Start walkthrough** groups adjacent edits within a section.
+
+To use your own documents, choose **New project** and drop in searchable PDFs, UTF-8 text or Markdown files up to 25 MB each. Identical files appear once. Revision order uses a version number near the beginning of the document when available, with natural filename sorting as a fallback.
+
+## Screenshots
+
+### Select revisions
+
+The project library shows source filenames and lets you compare nonconsecutive revisions. The earliest selected revision is the baseline. Two-column comparisons also support swapping sides.
+
+![Project selector with four document revisions and an upload action](assets/public/projects.png)
+
+### Read a complete revision history
+
+A strikethrough marks wording absent from the latest selected revision. Version labels identify which editions contained each variant. Only selected editions participate in the view and assistant tools.
+
+![Four revisions combined into one history with inline provenance](assets/public/converged.png)
+
+### Compare models and pipelines
+
+Inspect a case to see the question, expected evidence, response and tool trace. Use **Use in review** to apply the chosen configuration in this browser.
+
+![Evaluation dashboard with illustrative metrics for four configurations](assets/public/evaluations.png)
+
+All screenshots come from a disposable sample workspace. Dashboard numbers shown here are illustrative fixtures. Real runs and source documents stay outside version control.
 
 ## Review agent
 
-The server reads AZURE_FOUNDRY_KEY from the environment. Optional AZURE_FOUNDRY_HOST is the resource hostname without protocol. AZURE_FOUNDRY_DEPLOYMENTS is a comma-separated override. No key is stored in the UI. Azure calls use the OpenAI-compatible v1 Chat Completions endpoint.
+Set these environment variables before starting the server. The browser never needs the Azure key.
 
-Counts, walkthrough and comparison run locally. Selecting an assistant prompt or sending a question sends the question, section names and retrieved evidence to the configured Azure resource. Check document permissions before using cloud review. Each request is independent. Citation buttons use aligned row IDs and jump to the revision-specific source lines. Check factual claims against those lines.
+| Variable | Purpose |
+| --- | --- |
+| `AZURE_FOUNDRY_HOST` | Foundry resource hostname without scheme or path |
+| `AZURE_FOUNDRY_KEY` | Resource key supplied through your environment |
+| `AZURE_FOUNDRY_DEPLOYMENTS` | Optional comma-separated deployment names overriding local discovery |
+| `PORT` | Optional loopback port, default 8731 |
 
-Dynamic exposes a scoped read-only tool registry for the model to select from. Context-first supplies local evidence before model selection. Summaries receive counts and section samples, questions receive nearby rows. Both enforce argument schemas locally, cap model turns at six, validate citation IDs and show call results. Samples may omit important changes.
+**Dynamic** lets the model select read-only tools for section counts, search, samples and neighboring lines. **Context-first** supplies nearby evidence up front for questions or section counts and samples for summaries. The model can request additional evidence under either strategy.
 
-## Reusable evaluation project
+The server validates tool arguments and citation IDs, limits model turns and exposes retrieved evidence for inspection. Bracketed IDs refer to aligned rows. Click a citation to navigate to the underlying version-specific line. A matching ID alone cannot guarantee the model interpreted the source correctly.
 
-1. Run `pwsh -NoProfile -File evals/refresh.ps1` after deployment changes. It reads Azure CLI metadata and updates the local candidate list. Some deployments may not support this API or tools.
-2. Edit [cases.jsonl](evals/cases.jsonl) with synthetic or authorized examples. Use unique IDs, before and after arrays, question, expected keywords, optional forbidden keywords, exact zero-based aligned row IDs, optional focus and dev or test split. Keep test material out of development and training.
-3. Choose **New run** in Evaluations. Review the cases, deployments and strategies before running. A run incurs Azure charges. For CLI use `python evals/bench.py --models gpt-4o gpt-4.1 --pipelines dynamic context-first`. Three evaluations can run concurrently. Avoid simultaneous CLI and dashboard runs.
-4. Inspect failures, trace evidence and compare latency and usage. Runs are saved in evals/runs/ with agent and suite hashes. A pass checks keyword presence, exclusions, exact citation sets and tool use. These simple checks cannot establish factual accuracy. Compare larger representative suites and repeated runs before making a production choice.
-5. **Use in review** applies a deployment and pipeline in this browser. **Inspect** allows approval or revocation of passing dev examples. **Export approved** downloads chat JSONL with one approved example per case ID, preferring newer runs. It excludes test cases and does not launch training. Review the resulting examples, remove sensitive data, and check the chosen model's training format before use.
+## Evaluation lab
 
-## Verification
+The [dashboard](http://127.0.0.1:8731/evals/index.html) ranks configurations by pass rate, then mean latency. It records token usage, tool calls, errors and per-case results. Sampling, responses and pricing vary between deployments. A small suite is useful for finding regressions and cannot predict performance across all documents.
 
-`python -m unittest -v` checks the supplied PDF fixture, project isolation, citation retry and export safeguards. For local browser checks, run `npx playwright install chromium` then `npm test` against a running server with the sample policy and at least one benchmark. CHROME can specify an existing Chromium executable. The test saves two local screenshots. `python check_azure.py` is a separate billable smoke test using synthetic text only.
+### Run an experiment
+
+With Azure CLI authenticated, refresh the local deployment catalog if you have not configured deployment names directly.
+
+```powershell
+pwsh -NoProfile -File evals/refresh.ps1 -ResourceGroup YOUR_GROUP -Account YOUR_ACCOUNT
+```
+
+The following commands make billable Azure requests. The first verifies function calling with a synthetic prompt. The second runs both pipelines on the verified deployments.
+
+```sh
+python evals/probe.py
+python evals/bench.py --models verified --pipelines dynamic context-first --suite synthetic
+```
+
+- Start with the [synthetic cases](evals/cases.jsonl). For private work, create `evals/private/cases.jsonl` with the same schema and select the private suite in **New run**.
+- Each case supplies a unique ID, ordered before and after arrays, a question, expected terms, optional forbidden terms, exact zero-based aligned row IDs and a development or test split. Use `focus` to set the initial evidence row.
+- A pass requires the expected terms, no forbidden terms, the expected citation set and a tool trace. Inspect responses manually for factual accuracy.
+- To repeat a corrected suite, append `--reuse RUN_ID`. The runner reuses unchanged case and configuration results when the agent hash matches and retries HTTP 429 errors. Start fresh after changing the scoring logic or redeploying a model.
+- Only passing development cases can be approved for export. **Export approved** writes chat JSONL, deduplicated by case ID. Held-out tests stay excluded. Review the examples and target model requirements before any training.
+
+## Architecture
+
+| Component | Responsibility |
+| --- | --- |
+| [Local server](server.py) | File imports, PDF extraction, sequence alignment, provenance and loopback HTTP |
+| [Projects](home.js) and [review](app.js) | Revision selection, word highlighting, navigation and source links |
+| [Agent](agent.py) | Scoped retrieval tools, Azure requests and citation checks |
+| [Runner](evals/bench.py) and [dashboard](evals/ui.js) | Concurrent evaluation, scoring, history and approval-based export |
+
+Strata uses Python's standard library, browser JavaScript and locally served Lucide icons. The alignment engine compares normalized nonblank text against a common baseline and merges insertion sequences at shared anchors. PDF reflow, tables and moved paragraphs can create apparent edits. Scanned pages need OCR. Check the originals for signatures, diagrams and layout.
+
+## Privacy and development
+
+Run this single-user app on loopback only. Imports, manual comparison and walkthroughs run locally. Assistant requests send questions and retrieved excerpts to your configured Azure resource. Benchmarks send case prompts and evidence to each selected deployment. Confirm permission before using sensitive material. Local documents and run histories are stored unencrypted.
+
+```sh
+python -m unittest discover -v
+npx playwright install chromium
+npm test
+```
+
+Browser tests use an isolated local server and sample data. See [Contributing](CONTRIBUTING.md) for Git Flow, Conventional Commits, Lefthook, CI and screenshot regeneration.
