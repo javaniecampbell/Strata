@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strata · Revision workbench</title><link rel="stylesheet" href="/style.css">
+<script src="/icons.js" defer></script><script src="/app.js" defer></script></head>
+<body>
+<header><strong class="brand"><b><i data-lucide="layers"></i></b>Strata</strong><span class="divider"></span>
+<label class="picker"><i data-lucide="folder-open"></i><select id="project" aria-label="Project"></select><i data-lucide="chevron-down"></i></label>
+<div class="grow"></div><a class="evalLink" href="/evals/index.html"><i data-lucide="chart-no-axes-column"></i>Evaluations</a><button id="import"><i data-lucide="plus"></i>Import</button><button id="settings" title="Model settings"><i data-lucide="settings-2"></i></button></header>
+<div class="toolbar"><button id="outline" title="Toggle outline"><i data-lucide="panel-left"></i></button>
+<div class="tabs"><button id="split"><i data-lucide="columns-2"></i>Side by side</button><button id="merged"><i data-lucide="layers"></i>Converged</button></div>
+<div class="pair"><label class="picker"><select id="base" aria-label="Original"></select><i data-lucide="chevron-down"></i></label><button id="swap" title="Swap revisions"><i data-lucide="arrow-right-left"></i></button><label class="picker"><select id="target" aria-label="Revised"></select><i data-lucide="chevron-down"></i></label></div>
+<div class="grow"></div><button id="filter"><i data-lucide="list-filter"></i>Changes only</button><button id="panel"><i data-lucide="sparkles"></i>Assistant</button></div>
+<main><nav><div class="navhead">Document outline</div><label class="find"><i data-lucide="search"></i><input type="search" placeholder="Find section" id="find"></label><div id="sections"></div><div id="stats"></div></nav>
+<article><div id="titles"></div><div id="paper"></div><div id="pager"></div></article>
+<aside><div class="assist"><i data-lucide="sparkles"></i>Review assistant<div class="grow"></div><button id="close" title="Close"><i data-lucide="x"></i></button></div>
+<div id="results"></div>
+<form id="ask"><textarea rows="2" id="question" required placeholder="Search changes…" aria-label="Question"></textarea><div><button type="button" id="mode"></button><div class="grow"></div><button class="primary" id="send" title="Submit"><i data-lucide="arrow-up"></i></button></div></form></aside>
+</main>
+<dialog id="modal"></dialog><div id="tip" hidden></div><div id="notice" hidden></div></body></html>

@@ -1,0 +1,12 @@
+pre-commit:
+  commands:
+    guard:
+      run: python scripts/guard.py
+commit-msg:
+  commands:
+    conventional:
+      run: python scripts/guard.py "{1}"
+pre-push:
+  commands:
+    verify:
+      run: python scripts/guard.py && python -m unittest discover -v

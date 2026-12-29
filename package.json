@@ -1,0 +1,15 @@
+{
+  "name": "process-analysis",
+  "version": "1.0.0",
+  "description": "Local document revision workbench and Azure Foundry evaluations",
+  "scripts": {
+    "test": "node smoke.cjs",
+    "start": "python server.py"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@playwright/test": "^1.66.1",
+    "lucide": "^1.96.0"
+  },
+  "private": true
+}
