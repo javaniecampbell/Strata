@@ -1,0 +1,34 @@
+body{background:#f7f8fc}header{background:white}
+section{width:min(1090px,93%);margin:clamp(28px,7vh,85px) auto}
+.intro,.workspace,.file,.bottom,footer,.top{display:flex;align-items:center;gap:14px}
+h1{font-size:32px;letter-spacing:-1px;margin:0}
+h2{letter-spacing:-.45px;font-size:21px;margin:0;overflow-wrap:anywhere}
+.intro p{font-size:15px;margin:6px 0}
+#new,.bottom .primary{padding:12px 18px;font-size:14px}
+.workspace{background:white;border:1px solid var(--edge);border-radius:16px;box-shadow:0 4px 14px #313c6305;align-items:stretch;min-height:440px;margin-top:26px;overflow:hidden;gap:0}
+.library{width:29%;display:flex;flex-direction:column;background:#fcfcfe;padding:19px 14px;border-right:1px solid var(--edge)}
+.find{padding:10px}
+#list{flex:1}
+#list button{width:100%;text-align:left;padding:14px 12px;gap:12px;font-size:14px;white-space:normal;margin-bottom:4px}
+#list span,.file span{display:grid;gap:5px;overflow-wrap:anywhere;min-width:0}
+#list svg{color:#7566e5;width:20px;height:20px}
+#demo{color:var(--accent);margin-top:25px}
+.detail{padding:32px;flex:1;min-width:0;display:flex;flex-direction:column}
+.detail p{margin:4px 0 12px}
+.top{align-items:baseline}
+.top button{border:1px solid var(--edge)}
+.file{padding:17px 14px;border-top:1px solid #edf0f5;cursor:pointer}
+.file:hover{background:#f8f9fc}
+.file svg{width:20px;height:20px;color:#7e8aa1}
+.file:has(input:checked) svg{color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.bottom{margin-top:auto;border-top:1px solid var(--edge);padding-top:20px}
+footer{font-size:12px;color:var(--muted);margin:20px 0;gap:8px}
+.field{display:grid;gap:8px;margin:18px 0;font-weight:600}
+.drop{position:relative;display:grid;text-align:center;gap:10px;padding:26px 12px;background:#f9f8ff;border:1px dashed #ad9fef;border-radius:10px}
+.drop input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.drop svg{margin:auto;color:var(--accent);height:26px;width:26px}
+.drop:focus-within{outline:2px solid var(--accent)}
+#queue{font-size:12px;line-height:2;overflow-wrap:anywhere;white-space:pre-line;margin-top:12px}
+#warning{color:#a23647}
+@media(max-width:730px){.workspace{display:block}.library{width:100%;border:0}.detail{padding:16px}.intro,.top,.bottom{flex-wrap:wrap}h1{font-size:26px}.file{padding:12px 2px}.intro p{font-size:13px}section{margin:20px auto}}

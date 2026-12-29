@@ -110,3 +110,13 @@ summary{cursor:pointer}.blank{padding:20px}
 @media(max-width:860px){aside{position:absolute;right:0;top:124px;bottom:0;background:white;box-shadow:-6px 0 18px #2222;z-index:4}.toolbar,header{overflow:auto;flex:none;padding:0 8px}.brand{font-size:0;gap:0}header select{max-width:155px}.divider{display:none}#titles small{display:none}.cell{font-size:12px}.cell em{display:none}.cell a{font-size:10px;min-width:22px}}
 .evalLink{display:flex;gap:7px;align-items:center;text-decoration:none;color:#444f64;font-size:13px;font-weight:600;padding:9px}
 .evalLink:hover{color:var(--accent)}
+.brand{text-decoration:none;font-weight:700;color:inherit}
+.choice{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;overflow-wrap:anywhere;font-size:13px}
+.choice input{width:auto;accent-color:var(--accent)}
+.multi .row{grid-template-columns:repeat(var(--cols),minmax(310px,1fr));min-width:calc(var(--cols)*310px)}
+.multi #titles{overflow:hidden}
+.multi #titles a{min-width:310px}
+#titles a{overflow:hidden;text-overflow:ellipsis}
+#versions{border:1px solid var(--edge)}
+.toolbar{overflow-x:auto}
+@media(max-width:1200px){.toolbar{gap:4px}}

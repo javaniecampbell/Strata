@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects · Strata</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/home.css">
+<script defer src="/icons.js"></script><script defer src="/home.js"></script></head>
+<body><header><strong class="brand"><b><i data-lucide="layers"></i></b>Strata</strong><span class="divider"></span><b>Projects</b><div class="grow"></div><a class="evalLink" href="/evals/index.html"><i data-lucide="chart-no-axes-column"></i>Evaluations</a></header>
+<section>
+<div class="intro"><div><h1>Document projects</h1><p>Choose a project and compare two or more revisions.</p></div><div class="grow"></div><button id="new" class="primary"><i data-lucide="plus"></i>New project</button></div>
+<div class="workspace"><div class="library"><label class="find"><i data-lucide="search"></i><input type="search" id="search" placeholder="Find a project"></label><div id="list"></div><button id="demo"><i data-lucide="book-open"></i>Try a sample project</button></div>
+<div class="detail" id="detail"></div></div>
+<footer><i data-lucide="hard-drive"></i>Documents stay on this device. AI requests send selected excerpts to Azure Foundry.</footer></section>
+<dialog id="modal"><form id="create"><div class="assist"><span id="heading"></span><div class="grow"></div><button type="button" id="cancel" aria-label="Close"><i data-lucide="x"></i></button></div>
+<label class="field">Project name<input required id="name" maxlength="100" placeholder="Release guidelines"></label>
+<label class="drop"><i data-lucide="upload-cloud"></i><b>Choose files or drop them here</b><small>PDF, Markdown or text · 25 MB per file</small><input type="file" id="files" accept=".pdf,.txt,.md" required multiple></label>
+<div id="queue"></div><p id="warning" role="alert"></p><button class="primary wide" id="save">Create project</button></form></dialog>
+</body></html>

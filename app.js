@@ -10,7 +10,7 @@ async function api(path,params={},body){
  if(!res.ok)throw Error(data.error)
  return data
 }
-const params=()=>({project:d.project,a:d.a,b:d.b})
+const params=()=>({project:d.project,ids:d.ids.join(',')})
 function options(list,index){return list.map((s,i)=>'<option '+(index===i?'selected':'')+' value="'+i+'">'+esc(s)+'</option>').join('')}
 async function load(args={}){
  const id=++loadId
@@ -18,15 +18,21 @@ async function load(args={}){
  const data=await api('data',args)
  if(id!==loadId)return
  d=data
+ history.replaceState(null,'','/review?'+new URLSearchParams(params()))
+ sessionStorage.review=location.pathname+location.search
+ $('versions').innerHTML=icon('list-checks')+d.ids.length+' versions'
  $('project').innerHTML=options(d.projects,d.projects.indexOf(d.project))+'<option value="new">+ New project</option>'
- for(let [k,i] of [['base',d.a],['target',d.b]])$(k).innerHTML=options(d.docs.map(v=>v.name),i)
+ for(let [k,i] of [['base',d.ids[0]],['target',d.ids.at(-1)]])$(k).innerHTML=options(d.catalog.map(v=>v.name),i)
  $('find').value=''
  focus=d.rows.findIndex(r=>r.s.startsWith('4 Compliance')&&r.k==='edit')
  if(focus<0)focus=Math.max(0,d.rows.findIndex(r=>['edit','add','del'].includes(r.k)))
  rebuild()
- }catch(e){error(e)}
+ }catch(e){
+ if(e.message.includes('distinct revisions')||e.message.includes('Create a project'))location.href='/?project='+encodeURIComponent(args.project||'')
+ else error(e)
+ }
 }
-function changed(r){return merged?new Set(r.v.map(l=>l?.t)).size>1:['add','edit','del'].includes(r.k)}
+function changed(r){return new Set(r.v.map(l=>l?.t)).size>1}
 function rebuild(){
  walk=false;request++;$('send').disabled=false
  changes=[];groups=[]
@@ -38,14 +44,14 @@ function rebuild(){
  }})
  $('merged').classList.toggle('active',merged);$('split').classList.toggle('active',!merged)
  $('filter').classList.toggle('active',only)
- document.querySelector('.pair').hidden=merged
+ document.querySelector('.pair').hidden=merged||d.ids.length>2
  renderPaper();outline();jump(focus);summary();icons()
 }
-function source(j,p=1){return '/source?'+new URLSearchParams({project:d.project,i:j})+'#page='+p}
+function source(j,p=1){return '/source?'+new URLSearchParams({project:d.project,i:d.ids[j]})+'#page='+p}
 function outline(){
  const sections=new Map()
  d.rows.forEach((r,i)=>{
- if(!merged&&r.k==='other')return
+
  if(!sections.has(r.s))sections.set(r.s,{i,count:0})
  if(changed(r))sections.get(r.s).count++
  })
@@ -54,8 +60,8 @@ function outline(){
  return '<button data-section="'+i+'" title="'+esc(s)+'"><span>'+esc(num||'•')+'</span><div>'+esc(s.slice(num.length))+'</div>'+(count?'<small>'+count+'</small>':'')+'</button>'
  }).join('')
  filterSections()
- const count=k=>changes.filter(i=>d.rows[i].k===k).length
- $('stats').innerHTML='<b>'+changes.length+' changed rows</b><div class="bar">'+['add','edit','del','other'].map(k=>'<div class="'+k+'" style="flex:'+count(k)+'"></div>').join('')+'</div><div class="legend">'+(merged?d.docs.length+' versions compared':['Added','Modified','Removed'].map((s,i)=>'<span><b>'+count(['add','edit','del'][i])+'</b>'+s+'</span>').join(''))+'</div>'
+ const count=k=>changes.filter(i=>d.rows[i].k===k || k==='other'&&d.rows[i].k==='same').length
+ $('stats').innerHTML='<b>'+changes.length+' changed rows</b><div class="bar">'+['add','edit','del','other'].map(k=>'<div class="'+k+'" style="flex:'+count(k)+'"></div>').join('')+'</div><div class="legend">'+(merged||d.docs.length>2?d.docs.length+' versions compared':['Added','Modified','Removed'].map((s,i)=>'<span><b>'+count(['add','edit','del'][i])+'</b>'+s+'</span>').join(''))+'</div>'
 }
 function filterSections(){
  for(const el of $('sections').children)el.hidden=!el.title.toLowerCase().includes($('find').value.toLowerCase())
@@ -76,9 +82,12 @@ function highlight(x,y){
 }
 function renderPaper(){
  const title=(j,label)=>'<a target="_blank" rel="noopener" title="'+esc(d.docs[j].file)+'" href="'+source(j)+'">'+icon('file-text')+esc(d.docs[j].name)+'<small>'+label+'</small>'+icon('arrow-up-right')+'</a>'
- $('titles').innerHTML=!d.docs.length?'':merged?d.docs.map((_,i)=>title(i,'')).join(''):title(d.a,'Original')+title(d.b,'Revised')
+ const multi=!merged&&d.docs.length>2
+ document.querySelector('article').classList.toggle('multi',multi)
+ document.querySelector('article').style.setProperty('--cols',d.docs.length)
+ $('titles').innerHTML=multi?d.docs.map((_,j)=>title(j,j?'':'Original')).join(''):!d.docs.length?'':merged?d.docs.map((_,i)=>title(i,'')).join(''):title(d.a,'Original')+title(d.b,'Revised')
  $('paper').innerHTML=d.rows.map((r,i)=>{
- if(only&&!changed(r)||!merged&&r.k==='other')return ''
+ if(only&&!changed(r))return ''
  function cell(j,k,html,tag=''){
  const l=r.v[j]
  return l?'<div class="cell '+k+'"><a href="'+source(j,l.p)+'" target="_blank" rel="noopener" title="Open page '+l.p+'">'+l.n+'</a><em>'+(k==='del'?'−':k==='add'?'+':'')+'</em><div>'+html+'</div>'+tag+'</div>':'<div class="empty"></div>'
@@ -92,7 +101,13 @@ function renderPaper(){
  return cell(last,!changed(r)?'':gone?'del':'add',gone?'<s>'+esc(t)+'</s>':esc(t),'<small>'+js.map(j=>esc(d.docs[j].name)).join(' · ')+'</small>')
  }).join('')
  }else{
- content=[d.a,d.b].map((j,n)=>{
+ if(multi){
+ content=r.v.map((x,j)=>{
+ const y=j?r.v[0]:r.v.find((v,k)=>k&&v?.t!==x?.t)
+ const different=j?x?.t!==y?.t:changed(r)
+ return cell(j,different?(j?'add':'del'):'',x&&y&&different?highlight(x.t,y.t):esc(x?.t||''))
+ }).join('')
+ }else content=[d.a,d.b].map((j,n)=>{
  const x=r.v[j],y=r.v[n?d.a:d.b]
  return cell(j,changed(r)?n?'add':'del':'',x&&y&&changed(r)?highlight(x.t,y.t):esc(x?.t||''))
  }).join('')
@@ -169,20 +184,20 @@ function upload(newProject=false){
  const project=$('name').value.trim()
  try{
  for(const file of $('files').files)await api('upload',{project,name:file.name},file)
- $('modal').close();only=false;await load({project})
- }catch(e){$('modal').close();error(e);await load()}
+ $('modal').close();only=false;location.href='/?project='+encodeURIComponent(project)
+ }catch(e){$('modal').close();error(e)}
  }
 }
 $('project').onchange=e=>{
- if(e.target.value==='new'){e.target.value=d.projects.indexOf(d.project);upload(true)}
+ if(e.target.value==='new'){location.href='/?new=1'}
  else load({project:d.projects[e.target.value]})
 }
 $('base').onchange=$('target').onchange=()=>{
  let a=+$('base').value,b=+$('target').value
- if(a===b){a=d.b;b=d.a}
- load({project:d.project,a,b})
+ if(a===b){a=d.ids[1];b=d.ids[0]}
+ load({project:d.project,ids:[a,b].join(',')})
 }
-$('swap').onclick=()=>load({project:d.project,a:d.b,b:d.a})
+$('swap').onclick=()=>load({project:d.project,ids:[...d.ids].reverse().join(',')})
 $('filter').onclick=()=>{only=!only;rebuild()}
 $('split').onclick=()=>{merged=false;rebuild()}
 $('merged').onclick=()=>{merged=true;rebuild()}
@@ -233,6 +248,13 @@ $('paper').onmousemove=e=>{
 }
 icons()
 api('models').then(list=>{models=list;model=list.includes(localStorage.model)?localStorage.model:(list.includes('gpt-4o')?'gpt-4o':list[0]);showModel()}).catch(error)
-load()
+$('versions').onclick=()=>{
+ dialog('Select versions','<p>Choose two or more revisions. The earliest selected version is the baseline.</p>'+d.catalog.map((v,i)=>'<label class="choice"><input type="checkbox" value="'+i+'" '+(d.ids.includes(i)?'checked':'')+'><span>'+esc(v.name)+' · '+esc(v.file)+'</span></label>').join('')+'<button id="apply" class="primary wide">Compare</button>')
+ const get=()=>Array.from(document.querySelectorAll('.choice input:checked'),el=>el.value)
+ $('modal').onchange=()=>{if($('apply'))$('apply').disabled=get().length<2}
+ $('apply').onclick=()=>{$('modal').close();load({project:d.project,ids:get().join(',')})}
+}
+$('paper').addEventListener('scroll',()=>{$('titles').scrollLeft=$('paper').scrollLeft})
+load(Object.fromEntries(new URLSearchParams(location.search)))
 if(innerWidth<=1100) main.classList.add('noNav')
 if(innerWidth<=860) main.classList.add('noSide')

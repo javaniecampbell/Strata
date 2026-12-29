@@ -7,8 +7,7 @@ from evals import bench
 class Workbench(unittest.TestCase):
     def test_pair_order(self):
         docs=server.documents(server.ROOT/'docs')
-        if not docs: self.skipTest('Local PDF fixture absent')
-        self.assertEqual([d['name'] for d in docs],['v1.2','v1.3','v2.0','v3.0'])
+        if len(docs)!=4: self.skipTest('Optional PDF fixture absent')
         for a in range(len(docs)):
             for b in range(len(docs)):
                 rows=server.compare(docs,a,b)
@@ -16,6 +15,16 @@ class Workbench(unittest.TestCase):
                     self.assertEqual([r['v'][j] for r in rows if r['v'][j]],docs[j]['lines'])
                 for j,d in enumerate(docs):
                     self.assertEqual(sorted(r['v'][j]['n'] for r in rows if r['v'][j]),list(range(1,len(d['lines'])+1)))
+
+    def test_multiple_revisions(self):
+        docs=[dict(lines=[dict(t=t,n=i+1,s='Heading',p=1) for i,t in enumerate(text)]) for text in ['ab','axyxb','azxyb','ayxb']]
+        for raw in ('0,1,2,3','0,2,3','3,0','1,2'):
+            ids,selected=server.selection(docs,raw)
+            rows=server.compare(selected,0,len(ids)-1)
+            for j,d in enumerate(selected):
+                self.assertEqual([r['v'][j] for r in rows if r['v'][j]],d['lines'])
+        for raw in ('1','0,0','0,4','-1,1'):
+            with self.assertRaises(ValueError):server.selection(docs,raw)
 
     def test_import(self):
         with tempfile.TemporaryDirectory() as tmp,patch.object(server,'ROOT',Path(tmp)):

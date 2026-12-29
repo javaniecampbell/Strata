@@ -34,7 +34,7 @@ def extract(path, stamp):
                 name='v'+version[1] if version else path.stem)
 
 def projects():
-    return {'IT Development Policy':ROOT/'docs',**{p.name:p for p in (ROOT/'projects').glob('*') if p.is_dir() and not p.is_symlink()}}
+    return {**({'IT Development Policy':ROOT/'docs'} if (ROOT/'docs').is_dir() else {}),**{p.name:p for p in (ROOT/'projects').glob('*') if p.is_dir() and not p.is_symlink()}}
 
 def documents(folder):
     if not folder.exists(): return []
@@ -62,23 +62,40 @@ def compare(docs,base,target):
                 anchor=x['n']
                 history[anchor].append(y)
             else:
-                key=(anchor,y['t'])
-                slots=extras.setdefault(key,[])
-                if not slots or slots[-1][idx]: slots.append([None]*len(docs))
-                slots[-1][idx]=y
+                extras.setdefault(anchor,{}).setdefault(idx,[]).append(y)
     rows=[]
     def emit(v):
         x,y=v[base],v[target]
         kind='same' if x and y and x['t']==y['t'] else 'edit' if x and y else 'add' if y else 'del' if x else 'other'
         line=y or x or next(filter(None,v))
         rows.append(dict(v=v,k=kind,s=line['s']))
-    bypos={}
-    for (anchor,_),slots in extras.items():
-        bypos.setdefault(anchor,[]).extend(slots)
     for i in range(len(a)+1):
         if i: emit(history[i])
-        for v in sorted(bypos.get(i,[]),key=lambda v:v[target]['n'] if v[target] else 10**9): emit(v)
+        # Merge insertion sequences without reordering any revision's lines.
+        slots=[]
+        for idx,lines in extras.get(i,{}).items():
+            texts=[next(filter(None,v))['t'] for v in slots]
+            matcher=SequenceMatcher(None,texts,[l['t'] for l in lines],autojunk=False)
+            merged=[]
+            for op,start,end,k,m in matcher.get_opcodes():
+                merged.extend(slots[start:end])
+                if op=='equal':
+                    for slot,line in zip(slots[start:end],lines[k:m]):
+                        slot[idx]=line
+                else:
+                    for line in lines[k:m]:
+                        slot=[None]*len(docs)
+                        slot[idx]=line
+                        merged.append(slot)
+            slots=merged
+        for slot in slots: emit(slot)
     return rows
+
+def selection(docs,raw):
+    ids=list(map(int,raw.split(','))) if raw else list(range(max(0,len(docs)-2),len(docs)))
+    if len(set(ids))<2 or len(ids)!=len(set(ids)) or any(i<0 or i>=len(docs) for i in ids):
+        raise ValueError('Select at least two distinct revisions.')
+    return ids,[docs[i] for i in ids]
 
 def upload(project,name,data):
     for value in [project,name]:
@@ -122,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
                 if url.path=='/run':
                     from evals import bench
                     payload=json.loads(body)
-                    return self.reply(bench.run(payload['models'],payload['pipelines'],True))
+                    return self.reply(bench.run(payload['models'],payload['pipelines'],True,payload.get('suite','synthetic')))
                 if url.path=='/approve':
                     from evals import bench
                     bench.approve(**json.loads(body))
@@ -134,28 +151,35 @@ class Handler(BaseHTTPRequestHandler):
                 from evals import bench
                 if url.path=='/training':
                     return self.reply(('\n'.join(bench.training())).encode(),'application/x-ndjson')
-                return self.reply(dict(runs=bench.reports(),models=bench.agent.models(),cases=bench.cases(),pipelines=bench.PIPELINES))
-            elif url.path in ('/','/evals/index.html','/evals/ui.js','/evals/dashboard.css','/app.js','/style.css','/icons.js'):
-                file='node_modules/lucide/dist/umd/lucide.min.js' if url.path=='/icons.js' else url.path[1:] or 'index.html'
+                return self.reply(dict(runs=bench.reports(),models=bench.agent.models(),cases=bench.cases(),private=bench.cases('private') if (bench.HERE/'private/cases.jsonl').exists() else [],pipelines=bench.PIPELINES))
+            elif url.path=='/projects':
+                with lock:
+                    return self.reply([dict(name=name,docs=[dict(name=d['name'],file=d['file']) for d in documents(path)]) for name,path in projects().items()])
+            elif url.path in ('/','/review','/home.js','/home.css','/evals/index.html','/evals/ui.js','/evals/dashboard.css','/app.js','/style.css','/icons.js'):
+                file='node_modules/lucide/dist/umd/lucide.min.js' if url.path=='/icons.js' else 'index.html' if url.path=='/review' else url.path[1:] or 'home.html'
                 return self.reply((ROOT/file).read_bytes(),{'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css'}[Path(file).suffix])
             import agent
             if url.path=='/models': return self.reply(agent.models())
             ps=projects()
+            if not ps: raise ValueError('Create a project first')
             project=q.get('project',next(iter(ps)))
             with lock: docs=documents(ps[project])
             if url.path=='/source':
                 file=ps[project]/docs[int(q['i'])]['file']
                 return self.reply(file.read_bytes(),'application/pdf' if file.suffix.lower()=='.pdf' else 'text/plain; charset=utf-8')
-            a,b=int(q.get('a',max(0,len(docs)-2))),int(q.get('b',max(0,len(docs)-1)))
+            all_docs=[dict(name=d['name'],file=d['file']) for d in docs]
+            ids,docs=selection(docs,q.get('ids'))
+            a,b=0,len(docs)-1
             rows=compare(docs,a,b) if docs else []
             meta=[dict(name=d['name'],file=d['file']) for d in docs]
-            if url.path=='/data': return self.reply(dict(project=project,projects=list(ps),docs=meta,a=a,b=b,rows=rows))
+            if url.path=='/data': return self.reply(dict(project=project,projects=list(ps),catalog=all_docs,ids=ids,docs=meta,a=a,b=b,rows=rows))
             if url.path=='/ask' and self.command=='POST':
-                return self.reply(agent.answer(rows,meta,a,b,**json.loads(body)))
+                options=json.loads(body)
+                options['merged']=True
+                return self.reply(agent.answer(rows,meta,a,b,**options))
             self.reply({},status=404)
         except Exception as e: self.reply(dict(error=str(e)),status=400)
     do_POST=do_GET
 
 if __name__=='__main__':
     ThreadingHTTPServer(('127.0.0.1',PORT),Handler).serve_forever()
-
