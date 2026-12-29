@@ -2,6 +2,8 @@
 
 Use the same checks for manual work and agent-assisted changes. Keep each commit focused. Never place real project files, traces, local settings, deployment lists or training data in examples, tests or screenshots.
 
+See the [developer guide](handbook/07-development.md) and [CI runbook](handbook/08-ci-release.md) for architecture, matrix validation and PR policy.
+
 ## Local setup
 
 Install Git, [git-flow-next](https://github.com/gittower/git-flow-next), [Lefthook](https://lefthook.dev/), Python and Node. From the repository root, run the following once.
@@ -25,7 +27,7 @@ The checked-in `.gitflow` records the shared branch policy. Skip initialization 
 
 ## Public assets and evaluations
 
-Run `npm test -- --screenshots` to refresh only the four synthetic screenshots. Review each image before staging. The guard permits PNGs in `assets/public/` and cannot identify private information inside an image. It is a backstop for common mistakes, not a complete secret scanner.
+Run `npm test -- --screenshots` to refresh the synthetic screenshots. Review each image before staging. The guard permits PNGs in `assets/public/` and cannot identify private information inside an image. It is a backstop for common mistakes, not a complete secret scanner.
 
 Keep local cases in `evals/private/` and results in `evals/runs/`. Production deployments, cloud evaluations, training, releases and external publication are separate operations. No Azure credentials are required in CI.
 

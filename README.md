@@ -4,7 +4,7 @@
 
 Strata is a local workbench for policy, engineering and operations teams. Select two or more revisions, inspect the edits in aligned columns, or collapse the entire history into one annotated document. When you need an explanation, the assistant can retrieve individual lines and show the tool calls behind its answer.
 
-[Quick start](#quick-start) · [Screenshots](#screenshots) · [Review agent](#review-agent) · [Evaluation lab](#evaluation-lab) · [Contributing](CONTRIBUTING.md)
+[Handbook and SOPs](handbook/README.md) · [Release notes](CHANGELOG.md) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [Review agent](#review-agent) · [Evaluation lab](#evaluation-lab) · [Contributing](CONTRIBUTING.md)
 
 ![Two release handbook revisions with word-level edits, section counts and a guided walkthrough](assets/public/review.png)
 
@@ -65,6 +65,14 @@ The server validates tool arguments and citation IDs, limits model turns and exp
 
 The [dashboard](http://127.0.0.1:8731/evals/index.html) ranks configurations by pass rate, then mean latency. It records token usage, tool calls, errors and per-case results. Sampling, responses and pricing vary between deployments. A small suite is useful for finding regressions and cannot predict performance across all documents.
 
+### Add cases without changing past runs
+
+Open **Case library**. Create a named local suite, add one case, paste spreadsheet rows or upload a [CSV template](evals/template.csv), TSV or JSONL file. Preview the normalized records, then append them. Select your suite in **New run**. See [case authoring](handbook/03-cases.md) for evidence IDs and split rules.
+
+![Single-case editor with preview and append controls](assets/public/single-case.png)
+
+The leaderboard and case results have independent page sizes. Filter failed results, then inspect the source lines, answer and tool trace. See [the evaluation SOP](handbook/04-evaluations.md) for the scoring rules.
+
 ### Run an experiment
 
 With Azure CLI authenticated, refresh the local deployment catalog if you have not configured deployment names directly.
@@ -107,4 +115,4 @@ npx playwright install chromium
 npm test
 ```
 
-Browser tests use an isolated local server and sample data. See [Contributing](CONTRIBUTING.md) for Git Flow, Conventional Commits, Lefthook, CI and screenshot regeneration.
+Browser tests use an isolated local server and sample data. [CI and release procedures](handbook/08-ci-release.md) cover the GitHub Actions and Azure Pipelines matrices and required PR checks. See [Contributing](CONTRIBUTING.md) for Git Flow, Conventional Commits, Lefthook, CI and screenshot regeneration.
