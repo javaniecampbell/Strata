@@ -33,6 +33,14 @@ def extract(path, stamp):
     return dict(id=hashlib.sha256(data).hexdigest(),file=path.name,lines=lines,
                 name='v'+version[1] if version else path.stem)
 
+def seed_example():
+    """Copy the public sample once. Never write over an existing workspace."""
+    from shutil import copytree
+    source=ROOT/'examples'/'release-handbook'
+    dest=ROOT/'projects'/'Release handbook'
+    if source.is_dir() and not dest.exists() and not dest.is_symlink():
+        copytree(source,dest)
+
 def projects():
     return {**({'IT Development Policy':ROOT/'docs'} if (ROOT/'docs').is_dir() else {}),**{p.name:p for p in (ROOT/'projects').glob('*') if p.is_dir() and not p.is_symlink()}}
 
@@ -182,4 +190,5 @@ class Handler(BaseHTTPRequestHandler):
     do_POST=do_GET
 
 if __name__=='__main__':
+    seed_example()
     ThreadingHTTPServer(('127.0.0.1',PORT),Handler).serve_forever()

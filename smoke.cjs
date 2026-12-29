@@ -19,6 +19,7 @@ const shot=async name=>{
  await p.screenshot({path:'assets/public/'+name+'.png'})
 }
 await p.goto(url)
+await expect(p.locator('.version')).toHaveCount(4)
 await p.click('#demo')
 await p.waitForSelector('#compare')
 await shot('projects')

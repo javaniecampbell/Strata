@@ -17,7 +17,7 @@ npm ci
 npm start
 ```
 
-1. Open [Projects](http://127.0.0.1:8731/) and choose **Try a sample project**. Strata creates four local editions of a fictional release handbook.
+1. Open [Projects](http://127.0.0.1:8731/) and choose **Try a sample project**. Strata copies the [four Release handbook editions](examples/release-handbook/) into a local project on first launch. Existing projects are left untouched.
 2. Select two or more editions and click **Compare versions**. Use the **versions** button to change the selection during review.
 3. Press **J** or **K** to move between changes. Click a line number to inspect the original source. Hover a changed line for version and page references.
 4. Switch to **Converged** to follow a requirement across revisions. **Start walkthrough** groups adjacent edits within a section.

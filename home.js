@@ -59,22 +59,9 @@ $('create').onsubmit=async e=>{
  catch(err){$('warning').textContent=err.message;await init(name)}
  finally{$('save').disabled=false}
 }
-$('demo').onclick=async()=>{
- const name='Release handbook',i=projects.findIndex(p=>p.name===name)
- if(i>=0)return select(i)
- const files=[1,2,3,4].map(v=>new File([[
- '# Release handbook','Version '+v+'.0','# Scope','These guidelines cover every service owned by the platform team.',
- '# Review and approval','Every release needs '+(v<3?'one reviewer.':'two independent reviewers.'),
- 'The '+(v<4?'engineering lead':'release manager')+' approves production deployments.',
- 'Include the change request and a link to the signed build in the release notes.',
- '# Deployment window','Schedule changes on '+(v===4?'Tuesday or Thursday':'Tuesday')+' between 09:00 and 12:00 UTC.',
- ...(v>2?['Notify support before starting the deployment.']:[]),
- '# Monitoring','Monitor error rates for '+(v===4?'60':'30')+' minutes after rollout.',
- 'Record any customer impact in the incident log.','# Rollback','Roll back if the error rate exceeds '+(v>1?'2':'5')+' percent.',
- '# Retention','Keep release records for '+(v>2?'180':'90')+' days.'
- ].join('\n')],'Release handbook v'+v+'.0.md'))
- $('demo').disabled=true
- try{await upload(name,files)}finally{$('demo').disabled=false}
+$('demo').onclick=()=>{
+ $('search').value=''
+ select(projects.findIndex(p=>p.name==='Release handbook'))
 }
 const query=new URLSearchParams(location.search)
 init(query.get('project')).then(()=>{if(query.has('new'))openForm(false)}).catch(e=>$('detail').textContent=e.message)

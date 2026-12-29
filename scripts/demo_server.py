@@ -11,7 +11,7 @@ root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as tmp:
     work=Path(tmp)
     for pattern in ('*.html','*.css','*.js','server.py','agent.py','evals/*.py',
-                    'evals/*.html','evals/*.css','evals/*.js','evals/cases.jsonl',
+                    'evals/*.html','evals/*.css','evals/*.js','evals/cases.jsonl','examples/release-handbook/*.md',
                     'node_modules/lucide/dist/umd/lucide.min.js'):
         for path in root.glob(pattern):
             dest=work/path.relative_to(root)
@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for key in list(os.environ):
         if key.startswith('AZURE_'):del os.environ[key]
     import server
+    server.seed_example()
     from evals import bench
     bench.RUNS.mkdir()
     items=[]
