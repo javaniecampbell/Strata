@@ -1,4 +1,4 @@
-import json, tempfile, unittest
+import json, os, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 import server, agent
@@ -6,8 +6,18 @@ from evals import bench
 
 class Workbench(unittest.TestCase):
     def test_pair_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for i,text in enumerate(('abc','axbc','bcde','azbcde')):
+                (Path(tmp)/f'v{i}.md').write_text('\n'.join(text))
+            self.assert_pair_order(server.documents(Path(tmp)))
+
+    @unittest.skipUnless(os.getenv('STRATA_TEST_PDFS')=='1','Opt-in local PDF integration test')
+    def test_local_pdfs(self):
         docs=server.documents(server.ROOT/'docs')
-        if len(docs)!=4: self.skipTest('Optional PDF fixture absent')
+        self.assertGreaterEqual(len(docs),2)
+        self.assert_pair_order(docs)
+
+    def assert_pair_order(self,docs):
         for a in range(len(docs)):
             for b in range(len(docs)):
                 rows=server.compare(docs,a,b)

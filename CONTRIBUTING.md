@@ -28,3 +28,5 @@ The checked-in `.gitflow` records the shared branch policy. Skip initialization 
 Run `npm test -- --screenshots` to refresh only the four synthetic screenshots. Review each image before staging. The guard permits PNGs in `assets/public/` and cannot identify private information inside an image. It is a backstop for common mistakes, not a complete secret scanner.
 
 Keep local cases in `evals/private/` and results in `evals/runs/`. Production deployments, cloud evaluations, training, releases and external publication are separate operations. No Azure credentials are required in CI.
+
+The standard checks use synthetic fixtures. Set `STRATA_TEST_PDFS=1` in a shell with Poppler on PATH to additionally check alignment for every revision pair in the local `docs/` directory. This optional test runs offline.
