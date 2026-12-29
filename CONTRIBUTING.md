@@ -4,6 +4,10 @@ Use the same checks for manual work and agent-assisted changes. Keep each commit
 
 See the [developer guide](handbook/07-development.md) and [CI runbook](handbook/08-ci-release.md) for architecture, matrix validation and PR policy.
 
+## Request and session records
+
+Read [AGENTS.md](AGENTS.md) and [the recording rules](records/README.md) before starting. Record each request and plan, then append a session event alongside each change. Follow up with evidence and remaining work. Use `python scripts/records.py open` to review pending work. Never edit past entries.
+
 ## Local setup
 
 Install Git, [git-flow-next](https://github.com/gittower/git-flow-next), [Lefthook](https://lefthook.dev/), Python and Node. From the repository root, run the following once.

@@ -25,4 +25,4 @@ Start with the task you need to finish. All procedures refer to the current chec
 
 **Scope.** Strata is a single-user, loopback application. The case library stores files locally. A cloud review or benchmark transmits the selected evidence. A public fork needs only the repository and synthetic examples. Do not transfer the operator's working directory.
 
-[Project overview](../README.md) · [Release notes](../CHANGELOG.md) · [Contribution policy](../CONTRIBUTING.md)
+[Request and session records](../records/README.md) · [Project overview](../README.md) · [Release notes](../CHANGELOG.md) · [Contribution policy](../CONTRIBUTING.md)

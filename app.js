@@ -152,7 +152,7 @@ function step(){
  const n=groups.findIndex(g=>g.includes(focus)),g=groups[n]
  if(!g)return summary()
  const r=d.rows[g[0]]
- $('results').innerHTML='<button data-action="home">'+icon('arrow-left')+'Overview</button><h3>Step '+(n+1)+' of '+groups.length+'</h3><progress value="'+(n+1)+'" max="'+groups.length+'"></progress><h3>'+esc(r.s)+'</h3><p>'+g.length+' changed line'+(g.length>1?'s':'')+'</p>'+g.slice(0,5).map(ref).join('')+'<div class="step"><button data-dir="-1">Previous</button><button class="primary" '+(n===groups.length-1?'data-action="home">Finish':'data-dir="1">Next change')+'</button></div><button class="prompt" data-action="line">'+icon('sparkles')+'Explain selected line</button>'
+ $('results').innerHTML='<button data-action="home">'+icon('arrow-left')+'Overview</button><h3>Step '+(n+1)+' of '+groups.length+'</h3><progress value="'+(n+1)+'" max="'+groups.length+'"></progress><h3>'+esc(r.s)+'</h3><p>'+g.length+' changed line'+(g.length>1?'s':'')+'</p>'+g.map(ref).join('')+'<div class="step"><button data-dir="-1">Previous</button><button class="primary" '+(n===groups.length-1?'data-action="home">Finish':'data-dir="1">Next change')+'</button></div><button class="prompt" data-action="line">'+icon('sparkles')+'Explain selected line</button>'
 }
 async function ask(question){
  if(!d.rows.length)return

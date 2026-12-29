@@ -2,7 +2,7 @@
 
 ## SOP 07.1 · Bootstrap a development checkout
 
-1. Follow [guide 01](01-setup.md) through the sample comparison. Install Git Flow Next and Lefthook. Run the following from the repository root.
+1. Check [open requests and recording rules](../records/README.md), then follow [guide 01](01-setup.md) through the sample comparison. Install Git Flow Next and Lefthook. Run the following from the repository root.
 
 ```sh
 git status -sb

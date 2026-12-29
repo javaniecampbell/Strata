@@ -6,6 +6,8 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [ROOT/name for name in ('README.md','CONTRIBUTING.md','CHANGELOG.md','handbook/README.md')]
 PAGES += [p for p in (ROOT/'handbook').glob('*.md') if p.name!='README.md']
+PAGES.append(ROOT/'AGENTS.md')
+PAGES.extend(sorted((ROOT/'records').glob('*.md')))
 errors=[]
 images=set()
 for page in PAGES:

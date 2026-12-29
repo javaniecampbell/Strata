@@ -1,8 +1,10 @@
 ## Change and rationale
 
-Describe the user outcome, related issue and rollback plan.
+List request and session IDs. Describe the user outcome, related issue and rollback plan.
 
 ## Verification
+
+- [ ] I appended the session events and request status, including outstanding dependencies.
 
 - [ ] I used a Conventional Commit title and reviewed the entire change.
 - [ ] Unit and isolated browser tests pass. I added coverage for changed behavior.

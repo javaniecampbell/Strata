@@ -2,6 +2,11 @@
 import json
 import os
 from pathlib import Path
+
+if __package__:
+    from . import records
+else:
+    import records
 import re
 import subprocess
 import sys
@@ -30,6 +35,7 @@ def scan(path,data):
 
 
 def index():
+    records.staged()
     blocked=git('ls-files','-ci','--exclude-standard','-z').decode().strip('\0')
     if blocked:raise ValueError('Ignored files in index: '+blocked.replace('\0',', '))
     for path in filter(None,git('ls-files','-z').decode().split('\0')):
@@ -62,6 +68,8 @@ def review(base,head):
     subprocess.run(['git','diff','--check',base+'...'+head],check=True)
     for sha in git('rev-list',base+'..'+head).decode().split():
         try:
+            parents=git('show','-s','--format=%P',sha).decode().split()
+            records.historical(sha,parents)
             message(git('show','-s','--format=%B',sha).decode())
             paths=git('diff-tree','--root','-m','--no-commit-id','--name-only','--diff-filter=ACMRT','-r','-z',sha)
             for path in set(filter(None,paths.decode().split('\0'))):

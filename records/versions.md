@@ -1,0 +1,10 @@
+# Version and release register
+
+Only the first entry is a tagged release. Unreleased rows are local checkpoints. Append a new row when a tag is created or publication status changes. [Request ledger](requests.md) · [Session log](sessions.md)
+
+| Date | Version | State | Revision | Requests | Notes and links |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-29 | v1.0.0 | tagged | 7eeb359 | CR-001, CR-002, CR-003, CR-004, CR-006 | [Initial baseline](../CHANGELOG.md#v100--initial-local-baseline). Local annotated Git tag. |
+| 2026-12-29 | Unreleased | checkpoint | 903049f | CR-006, CR-007, CR-008, CR-009, CR-010 | [Multi-version workspace, broader evaluation support and portable checks](../CHANGELOG.md#unreleased--changes-since-v100) |
+| 2026-12-29 | Unreleased | checkpoint | 3fc4a9b | CR-011 | [Release handbook sample](../examples/release-handbook/) |
+| 2026-12-29 | Unreleased | checkpoint | e83f587 | CR-012, CR-013, CR-014 | [Case library](../handbook/03-cases.md), [handbook](../handbook/README.md) and [CI](../handbook/08-ci-release.md) |

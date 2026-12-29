@@ -53,7 +53,7 @@ See [Microsoft's PR trigger reference](https://learn.microsoft.com/en-us/azure/d
 2. Start a Git Flow release branch for the approved version. Update the package version, lockfile and changelog together. Document migrations, compatibility and rollback steps.
 3. Run the complete matrix. Install a clean checkout and follow the first exercise in the [handbook](README.md). Confirm no private data was required and the four sample editions load.
 4. Open the release PR to main. Review the complete history and require the configured checks. Use a Conventional Commit title for any generated merge commit.
-5. After approval, merge, record the final main commit and create an annotated tag for that exact revision. Never move an existing published tag. Push or publish only with explicit release authorization.
+5. Follow the [version register procedure](../records/README.md) for each verified revision and hosted release. After approval, merge, record the final main commit and create an annotated tag for that exact revision. Never move an existing published tag. Push or publish only with explicit release authorization.
 6. Bring release fixes back into develop. Verify a fresh clone at the new tag. If a regression blocks operation, use the separate-checkout rollback in [RB-05](06-operations.md) and prepare a reviewed hotfix.
 
 [Handbook](README.md) · [Release notes](../CHANGELOG.md)

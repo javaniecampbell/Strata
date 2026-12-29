@@ -4,6 +4,8 @@
 
 ### For reviewers
 
+- Walkthrough steps now list every source reference, including groups longer than five lines.
+
 - The landing page supports project creation, file uploads and selecting any two or more unique revisions. The bundled Release handbook has four fictional editions.
 - Side by side aligns multiple revisions. Converged, section counts, the walkthrough and the assistant use the same selection.
 - Evaluation results and rankings now have independent page sizes and navigation. Filters preserve the full leaderboard. Inspect opens the original result even after changing pages.
@@ -16,6 +18,8 @@
 - The browser requests only the selected result page and opens detailed traces on demand. The legacy reports endpoint remains available for existing local clients.
 
 ### For maintainers
+
+- [Project records](records/README.md) connect requests, session events and version history. The commit and PR guards check append-only updates.
 
 - GitHub Actions and Azure Pipelines use aligned Linux, Windows and macOS jobs. PR checks validate source history. Branch protection requires administrator configuration.
 - Lefthook checks source, documentation, commit subjects, unit tests and the isolated browser workflow. The private PDF integration test is opt-in.

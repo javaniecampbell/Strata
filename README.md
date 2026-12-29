@@ -4,7 +4,7 @@
 
 Strata is a local workbench for policy, engineering and operations teams. Select two or more revisions, inspect the edits in aligned columns, or collapse the entire history into one annotated document. When you need an explanation, the assistant can retrieve individual lines and show the tool calls behind its answer.
 
-[Handbook and SOPs](handbook/README.md) · [Release notes](CHANGELOG.md) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [Review agent](#review-agent) · [Evaluation lab](#evaluation-lab) · [Contributing](CONTRIBUTING.md)
+[Project records](records/README.md) · [Handbook and SOPs](handbook/README.md) · [Release notes](CHANGELOG.md) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [Review agent](#review-agent) · [Evaluation lab](#evaluation-lab) · [Contributing](CONTRIBUTING.md)
 
 ![Two release handbook revisions with word-level edits, section counts and a guided walkthrough](assets/public/review.png)
 
