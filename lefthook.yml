@@ -1,7 +1,9 @@
 pre-commit:
   commands:
-    guard:
+    staged-source:
       run: python scripts/guard.py
+    handbook:
+      run: python scripts/check_guides.py
 commit-msg:
   commands:
     conventional:
@@ -9,4 +11,6 @@ commit-msg:
 pre-push:
   commands:
     verify:
-      run: python scripts/guard.py && python -m unittest discover -v
+      run: python scripts/guard.py && python scripts/check_guides.py && python -m unittest discover -v
+    browser:
+      run: npm test

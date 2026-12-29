@@ -1,0 +1,65 @@
+trigger:
+  branches:
+    include: ['*']
+pr:
+  autoCancel: true
+  branches:
+    include: ['*']
+
+jobs:
+  - job: Policy
+    pool:
+      vmImage: ubuntu-latest
+    timeoutInMinutes: 10
+    steps:
+      - checkout: self
+        fetchDepth: 0
+        persistCredentials: false
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: '3.12'
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '22.x'
+      - script: python scripts/guard.py
+        displayName: Validate source and private paths
+      - script: python scripts/guard.py --pr
+        displayName: Check pull request history
+      - script: python scripts/check_guides.py
+        displayName: Validate documentation
+  - job: Verify
+    dependsOn: Policy
+    timeoutInMinutes: 20
+    strategy:
+      matrix:
+        Linux:
+          imageName: ubuntu-latest
+          pythonVersion: '3.11'
+          nodeVersion: '22.x'
+        Windows:
+          imageName: windows-latest
+          pythonVersion: '3.12'
+          nodeVersion: '22.x'
+        macOS:
+          imageName: macos-15
+          pythonVersion: '3.13'
+          nodeVersion: '24.x'
+    pool:
+      vmImage: $(imageName)
+    steps:
+      - checkout: self
+        persistCredentials: false
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: $(pythonVersion)
+      - task: NodeTool@0
+        inputs:
+          versionSpec: $(nodeVersion)
+      - script: npm ci --ignore-scripts
+        displayName: Install locked dependencies
+      - script: python -m unittest discover -v
+        displayName: Unit tests
+      - script: npx playwright install --with-deps chromium
+        displayName: Install Chromium
+      - script: npm test
+        displayName: Browser walkthrough
