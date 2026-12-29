@@ -9,8 +9,10 @@ mutex=threading.Lock()
 active=threading.Lock()
 PIPELINES=['dynamic','context-first']
 
-def cases():
-    return [json.loads(s) for s in (HERE/'cases.jsonl').read_text(encoding='utf-8-sig').splitlines() if s.strip()]
+def cases(suite='synthetic'):
+    if suite not in ('synthetic','private'):raise ValueError('Unknown suite')
+    path=HERE/'private'/'cases.jsonl' if suite=='private' else HERE/'cases.jsonl'
+    return [json.loads(s) for s in path.read_text(encoding='utf-8-sig').splitlines() if s.strip()]
 
 def evaluate(case,model,pipeline):
     docs=[dict(name=name,lines=[dict(t=t,n=i+1,s='Sample',p=1) for i,t in enumerate(case[key])]) for name,key in [('Original','before'),('Revised','after')]]
@@ -39,20 +41,32 @@ def save(report):
         tmp.write_text(json.dumps(report,ensure_ascii=False),encoding='utf8')
         tmp.replace(path)
 
-def run(models,pipelines,background=False):
+def run(models,pipelines,background=False,suite_name='synthetic',reuse=None):
     if not models or not pipelines or not set(models)<=set(agent.models()) or not set(pipelines)<=set(PIPELINES):
         raise ValueError('Choose deployments and pipelines')
-    suite=cases()
+    suite=cases(suite_name)
     jobs=[(case,m,p) for case in suite for m in dict.fromkeys(models) for p in dict.fromkeys(pipelines)]
     if not 1<=len(jobs)<=200: raise ValueError('Choose 1–200 evaluations per batch')
     RUNS.mkdir(exist_ok=True)
-    report=dict(id=time.strftime('%Y%m%d-%H%M%S-')+uuid.uuid4().hex[:6],started=time.time(),total=len(jobs),items=[],done=False,
+    report=dict(id=time.strftime('%Y%m%d-%H%M%S-')+uuid.uuid4().hex[:6],started=time.time(),total=len(jobs),suite_name=suite_name,items=[],done=False,
                 suite=hashlib.sha256(json.dumps(suite).encode()).hexdigest()[:10],agent=hashlib.sha256(Path(agent.__file__).read_bytes()).hexdigest()[:10])
+    if reuse:
+        old=next(r for r in reports() if r['id']==reuse and r['done'])
+        if old['agent']!=report['agent']:raise ValueError('Agent changed. Start a fresh run.')
+        cache={(x['model'],x['pipeline'],x['case']['id']):x for x in old['items']}
+        pending=[]
+        for c,m,p in jobs:
+            x=cache.get((m,p,c['id']))
+            if x and x['case']==c and 'HTTP 429' not in x.get('error',''):
+                report['items'].append(dict(x,approved=False))
+            else:pending.append((c,m,p))
+        jobs=pending
+        report.update(reused=len(report['items']),parent=reuse)
     if not active.acquire(False): raise ValueError('Benchmark already running')
     def work():
         try:
             save(report)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=3 if reuse else 5) as pool:
                 for task in concurrent.futures.as_completed([pool.submit(evaluate,*job) for job in jobs]):
                     report['items'].append(task.result())
                     save(report)
@@ -90,5 +104,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--models',nargs='+',required=True)
     parser.add_argument('--pipelines',nargs='+',default=['dynamic'])
+    parser.add_argument('--suite',choices=['private','synthetic'],default='synthetic')
+    parser.add_argument('--reuse')
     args=parser.parse_args()
-    print(run(args.models,args.pipelines))
+    if args.models==['verified']:
+        verified=json.loads((HERE/'private/support.json').read_text())
+        args.models=[m for m in agent.models() if verified.get(m)=='verified']
+    print(run(args.models,args.pipelines,suite_name=args.suite,reuse=args.reuse))
