@@ -9,3 +9,4 @@ Only the first entry is a tagged release. Unreleased rows are local checkpoints.
 | 2026-12-29 | Unreleased | checkpoint | 3fc4a9b | CR-011 | [Release handbook sample](../examples/release-handbook/) |
 | 2026-12-29 | Unreleased | checkpoint | e83f587 | CR-012, CR-013, CR-014 | [Case library](../handbook/03-cases.md), [handbook](../handbook/README.md) and [CI](../handbook/08-ci-release.md) |
 | 2026-12-29 | Unreleased | checkpoint | 654c516 | CR-002, CR-016 | Complete walkthrough references and [append-only project records](README.md). [Release notes](../CHANGELOG.md#unreleased--changes-since-v100) |
+| 2026-12-29 | v1.0.0 | published | e8a45d6 | CR-001, CR-002, CR-003, CR-004, CR-006, CR-015 | [Public tag](https://github.com/javaniecampbell/Strata/tree/v1.0.0) and [verified revision map](revisions.md). The annotated tag retains the original source tree. |

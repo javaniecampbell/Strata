@@ -19,6 +19,8 @@
 
 ### For maintainers
 
+- The [public documentation site](https://javaniecampbell.github.io/Strata/) adds search, a derived request index and a map from earlier development references to public commits.
+
 - [Project records](records/README.md) connect requests, session events and version history. The commit and PR guards check append-only updates.
 
 - GitHub Actions and Azure Pipelines use aligned Linux, Windows and macOS jobs. PR checks validate source history. Branch protection requires administrator configuration.

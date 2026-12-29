@@ -8,6 +8,12 @@ Use these records to resume work, trace a request to a revision or distinguish a
 | [Sessions](sessions.md) | Start, resume, meaningful activity, interruption, commit, verification or handoff | One session can cover several requests. Use separate rows for distinct events. |
 | [Versions](versions.md) | Local milestone, tag or hosted publication | Use a known revision. Label work Unreleased until a tag actually exists. |
 
+## Trace a change
+
+The [live status index](https://javaniecampbell.github.io/Strata/activity.html) joins each stable request ID to its latest session and version entry. It is rebuilt from the ledgers, so there is no second status file to maintain. Use the [public revision map](revisions.md) for original local commit references. See the [v1.0.0 tag](https://github.com/javaniecampbell/Strata/tree/v1.0.0) for the original baseline.
+
+A handoff should let another person continue without the original conversation. Record the branch and checkpoint, the decision and rationale, the command or test that verified it, and any open work with an owner and next action. Use the local date and include an ISO time with offset in the outcome for a time-sensitive event. When correcting an earlier decision, name the affected request and session. Preserve the earlier rows.
+
 ## Record a change
 
 1. Run `python scripts/records.py open` for unfinished work or `python scripts/records.py status` for the latest row per request. Check the repository and conversation before acting.

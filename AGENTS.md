@@ -20,5 +20,11 @@ These instructions apply throughout this checkout to Codex, other agents and peo
 
 1. Revisit each request in the available conversation. Complete all safe, authorized remaining steps. Append status changes with evidence. Leave external dependencies pending and state exactly what is missing. Record supersession explicitly.
 2. If the work changes the product, update [release notes](CHANGELOG.md). Append a [version register](records/versions.md) row for a milestone, tag or publication with its verified revision, request IDs and actual release link when available. Distinguish an unreleased checkpoint from a tag or a hosted release.
-3. Append a verification and handoff event. Include test results, incomplete checks, pending approvals and any next action. Avoid history edits to insert a commit's own hash. Refer to it in the next event or use the request ID and Git history.
+3. Append a verification and handoff event. Include test results, incomplete checks, pending approvals and any next action. Include the branch, checkpoint, verification command and next owner or resume action. Use the [revision map](records/revisions.md) to resolve pre-publication IDs. Avoid history edits to insert a commit's own hash. Refer to it in the next event or use the request ID and Git history.
 4. Run `python scripts/records.py check`, `python scripts/check_guides.py` and the relevant unit and browser checks. Inspect the staged diff and run the hooks. Report results, decisions and unresolved items to the owner. Keep any required external logging within its own scope and privacy rules.
+
+
+## Public repository
+
+- Use a fresh topic from the current published history. Local-only branches created before publication have private Git metadata. Never push them, mirror this checkout or use a wildcard push. Use an approved public identity. Inspect the entire outgoing revision range and run a redacted secret scan before publishing.
+- Keep all private input folders, evaluation outputs and local hosting configuration out of documentation builds. Only allowlisted public content belongs in the Pages artifact. Run `python scripts/build_site.py` before proposing documentation changes.

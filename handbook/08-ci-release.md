@@ -2,6 +2,10 @@
 
 **Owner** — repository administrator or release maintainer. These steps describe configuration on a connected repository. Local Git commits alone cannot enable mandatory remote policies.
 
+## Public repository settings
+
+The [Strata repository](https://github.com/javaniecampbell/Strata) uses a required GitHub Actions gate. The single-maintainer configuration allows a passing PR without a second reviewer. Add independent approval when a second eligible reviewer is available. The Azure file is a portable pipeline definition. It needs an Azure DevOps connection to run. See [documentation publishing](../site/README.md) for the Pages release path.
+
 ## What runs
 
 The [GitHub workflow](../.github/workflows/verify.yml) and [Azure pipeline](../azure-pipelines.yml) use three paired configurations. Each row runs independently after the policy job passes.

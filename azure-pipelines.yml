@@ -27,6 +27,10 @@ jobs:
         displayName: Check pull request history
       - script: python scripts/check_guides.py
         displayName: Validate documentation
+      - script: python -m pip install -r site/requirements.txt
+        displayName: Install handbook renderer
+      - script: python scripts/build_site.py
+        displayName: Build and verify public site
   - job: Verify
     dependsOn: Policy
     timeoutInMinutes: 20
