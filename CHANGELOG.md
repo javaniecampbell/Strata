@@ -1,8 +1,12 @@
 # Strata release notes
 
-## Unreleased · Changes since v1.0.0
+<a id="unreleased--changes-since-v100"></a><a id="unreleased-changes-since-v100"></a>
+
+## v1.1.0 · Multi-version review and evaluation tools
 
 ### For reviewers
+
+- Resize the outline and assistant in both views. Drag between version titles or use the keyboard to rebalance adjacent columns. The browser remembers your layout. [Panel controls](handbook/02-review.md)
 
 - Walkthrough steps now list every source reference, including groups longer than five lines.
 
