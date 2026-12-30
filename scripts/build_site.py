@@ -29,7 +29,7 @@ GROUPS = {
 }
 PAGES = [p for group in GROUPS.values() for p in group]
 LINKS = {source:name+'.html' for name,_,source in PAGES if source}
-IMAGES = set('bulk columns converged create duplicate evaluations evidence inspect new-run pagination paste projects review settings single-case versions walkthrough'.split())
+IMAGES = set('panels bulk columns converged create duplicate evaluations evidence inspect new-run pagination paste projects review settings single-case versions walkthrough'.split())
 
 
 LINKS['records/activity.md']='activity.html'
