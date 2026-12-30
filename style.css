@@ -120,3 +120,19 @@ summary{cursor:pointer}.blank{padding:20px}
 #versions{border:1px solid var(--edge)}
 .toolbar{overflow-x:auto}
 @media(max-width:1200px){.toolbar{gap:4px}}
+nav,aside{flex-shrink:0}
+@media(min-width:1101px){nav{position:relative}}
+@media(min-width:861px){aside{position:relative}}
+.grip{position:absolute;top:0;bottom:0;z-index:2;width:14px;cursor:col-resize;touch-action:none;user-select:none;display:grid;place-items:center}
+nav>.grip{right:-7px}
+aside>.grip{left:-7px}
+.grip:before{content:"";height:32px;width:4px;border-radius:3px;background:#949cb2;box-shadow:0 0 0 2px white}
+.grip:is(:hover,:active,:focus-visible):before{background:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.grip:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.adjustable #titles{overflow:hidden}
+.adjustable #titles a{min-width:0}
+.adjustable #titles .grip{position:relative;flex:0 0 14px;height:100%;margin:0 -7px}
+.adjustable #titles .grip:before{height:22px}
+.adjustable .row{grid-template-columns:var(--tracks)}
+.adjustable .cell,.adjustable .cell>div{min-width:0}
+@media(pointer:coarse){nav>.grip,aside>.grip{width:24px}}

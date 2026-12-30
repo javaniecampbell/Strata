@@ -15,6 +15,15 @@
 6. Confirm the version labels and filenames. Byte-identical files share one revision. You can save a single document, but comparison requires at least two distinct revisions. Scans need OCR in an authorized environment before import.
 7. Check the revisions you intend to compare. **Select all versions** includes all editions. **Compare versions** opens the workbench. The Strata logo returns to Projects.
 
+## Adjust the reading space
+
+1. Drag the grip at the edge of the outline or assistant in either view. Use the toolbar to hide a panel when you need all the space.
+2. In **Side by side**, drag between two document titles. Only the adjacent columns exchange space. Scroll the document horizontally to reach later versions.
+3. With a keyboard, tab to a divider and use **Left** or **Right** for 10 pixels. Add **Shift** for 40 pixels. **Home** and **End** select minimum and maximum width.
+4. Double-click a grip or press **Enter** to reset that panel or equalize the document columns. The browser remembers panel sizes and separate column layouts for each version count. These settings contain no document text.
+
+![Resized outline, two document columns and assistant](../assets/public/panels.png)
+
 ## SOP 02.2 · Verify a pair
 
 1. For practice, open Release handbook v3.0 and v4.0. Read the column labels to verify direction. The original is on the left. Use the swap arrows to reverse it.
