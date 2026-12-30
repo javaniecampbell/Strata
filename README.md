@@ -4,7 +4,7 @@
 
 Strata is a local workbench for policy, engineering and operations teams. Select two or more revisions, inspect the edits in aligned columns, or collapse the entire history into one annotated document. When you need an explanation, the assistant can retrieve individual lines and show the tool calls behind its answer.
 
-[Documentation site](https://javaniecampbell.github.io/Strata/) · [Project records](records/README.md) · [Handbook and SOPs](handbook/README.md) · [Release notes](CHANGELOG.md) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [Review agent](#review-agent) · [Evaluation lab](#evaluation-lab) · [Contributing](CONTRIBUTING.md)
+[Latest release](https://github.com/javaniecampbell/Strata/releases/latest) · [Documentation site](https://javaniecampbell.github.io/Strata/) · [Project records](records/README.md) · [Handbook and SOPs](handbook/README.md) · [Release notes](CHANGELOG.md) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [Review agent](#review-agent) · [Evaluation lab](#evaluation-lab) · [Contributing](CONTRIBUTING.md)
 
 ![Two release handbook revisions with word-level edits, section counts and a guided walkthrough](assets/public/review.png)
 
@@ -20,7 +20,8 @@ npm start
 1. Open [Projects](http://127.0.0.1:8731/) and choose **Try a sample project**. Strata copies the [four Release handbook editions](examples/release-handbook/) into a local project on first launch. Existing projects are left untouched.
 2. Select two or more editions and click **Compare versions**. Use the **versions** button to change the selection during review.
 3. Press **J** or **K** to move between changes. Click a line number to inspect the original source. Hover a changed line for version and page references.
-4. Switch to **Converged** to follow a requirement across revisions. **Start walkthrough** groups adjacent edits within a section.
+4. Drag the outline or assistant edge, or drag between version titles. Tab to a divider and use the arrow keys for precise adjustments. Double-click or press Enter to reset.
+5. Switch to **Converged** to follow a requirement across revisions. **Start walkthrough** groups adjacent edits within a section.
 
 To use your own documents, choose **New project** and drop in searchable PDFs, UTF-8 text or Markdown files up to 25 MB each. Identical files appear once. Revision order uses a version number near the beginning of the document when available, with natural filename sorting as a fallback.
 

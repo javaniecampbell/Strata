@@ -36,3 +36,4 @@ Read the last row for each ID for its current state. Rows through CR-014 reconst
 | 2026-12-29 | CR-023 | done | Unreleased | Explain staging copies and reconcile any missing work. | The clean staging revision 43bd385 is already an ancestor. No overlay or deletion needed. |
 | 2026-12-29 | CR-020 | done | v1.0.0 | Publish the original tagged release with illustrated notes. | Verified the [hosted release](https://github.com/javaniecampbell/Strata/releases/tag/v1.0.0) and both synthetic PNG assets. |
 | 2026-12-29 | CR-022 | done | v1.1.0 | Adjust comparison panels and adjacent versions. | [Controls and screenshot](../handbook/02-review.md). Browser coverage includes drag, keyboard, reset, reload and mobile limits. |
+| 2026-12-29 | CR-021 | done | v1.1.0 | Publish the changes since the original baseline. | [Strata 1.1.0](https://github.com/javaniecampbell/Strata/releases/tag/v1.1.0) verified at 1827681 with six matching screenshot digests. |
