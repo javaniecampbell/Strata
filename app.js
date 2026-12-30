@@ -114,6 +114,7 @@ function renderPaper(){
  }
  return '<div class="row '+(merged?'unified ':'')+(changed(r)?'diff ':'')+(r.v.some(l=>l?.t===r.s)?'heading':'')+'" id="r'+i+'" data-row="'+i+'">'+content+'</div>'
  }).join('')||'<p class="blank">'+(d.docs.length?'No differences found.':'Import documents to compare.')+'</p>'
+ setupColumns()
 }
 function jump(i,scroll=true){
  if(!$('r'+i))i=changes.find(v=>v>=i)??changes[0]??0
@@ -255,6 +256,124 @@ $('versions').onclick=()=>{
  $('apply').onclick=()=>{$('modal').close();load({project:d.project,ids:get().join(',')})}
 }
 $('paper').addEventListener('scroll',()=>{$('titles').scrollLeft=$('paper').scrollLeft})
+// A separator adjusts its left pane, except at the assistant's leading edge.
+function separator(label,measure,apply,reset,direction=1){
+ const grip=document.createElement('span')
+ grip.className='grip'
+ grip.tabIndex=0
+ grip.role='separator'
+ grip.setAttribute('aria-orientation','vertical')
+ grip.setAttribute('aria-label',label)
+ grip.title=label+' Â· Drag or use arrow keys Â· Double-click or Enter to reset'
+ grip.update=()=>{
+  const [now,min,max]=measure().map(Math.round)
+  for(const [key,value] of Object.entries({now,min,max,text:now+' pixels'}))
+   grip.setAttribute('aria-value'+key,value)
+ }
+ let drag
+ grip.onpointerdown=e=>{
+  if(e.button!==0||drag)return
+  e.preventDefault()
+  grip.focus({preventScroll:true})
+  grip.setPointerCapture(e.pointerId)
+  drag={x:e.clientX,width:measure()[0],id:e.pointerId}
+ }
+ grip.onpointermove=e=>{
+  if(drag?.id===e.pointerId)apply(drag.width+direction*(e.clientX-drag.x))
+ }
+ grip.onlostpointercapture=()=>{drag=null}
+ grip.ondblclick=reset
+ grip.onkeydown=e=>{
+  const [now,min,max]=measure(),step=(e.shiftKey?40:10)*direction
+  if(e.key==='Enter')reset()
+  else if(e.key==='ArrowLeft')apply(now-step)
+  else if(e.key==='ArrowRight')apply(now+step)
+  else if(e.key==='Home')apply(min)
+  else if(e.key==='End')apply(max)
+  else return
+  e.preventDefault()
+ }
+ return grip
+}
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
+const article=document.querySelector('article')
+const panes=[['nav','Outline',210,420,1],['aside','Assistant',275,560,-1]]
+function fitPanels(){
+ for(const [tag,,min,max] of panes){
+  const pane=main.querySelector(tag)
+  const overlay=innerWidth<=(tag==='nav'?1100:860)
+  const limit=Math.max(min,Math.min(max,innerWidth*(overlay?0.94:0.34)))
+  pane.style.maxWidth=limit+'px'
+  pane.querySelector('.grip').update()
+ }
+}
+for(const [tag,label,min,,sign] of panes){
+ const pane=main.querySelector(tag),key='strata.width.'+tag
+ const measure=()=>[pane.offsetWidth||min,min,parseFloat(pane.style.maxWidth)]
+ function set(width){
+  pane.style.width=width?clamp(width,min,measure()[2])+'px':''
+  if(width)localStorage.setItem(key,parseFloat(pane.style.width))
+  else localStorage.removeItem(key)
+  fitPanels()
+ }
+ const stored=Number(localStorage.getItem(key))
+ if(stored>=min)pane.style.width=stored+'px'
+ pane.append(separator(label+' width',measure,set,()=>set(0),sign))
+}
+fitPanels()
+window.addEventListener('resize',fitPanels)
+new ResizeObserver(fitPanels).observe(main.querySelector('nav'))
+new ResizeObserver(fitPanels).observe(main.querySelector('aside'))
+
+let columns=[]
+function setupColumns(){
+ const links=[...$('titles').querySelectorAll('a')]
+ const n=links.length
+ columns=[]
+ article.classList.toggle('adjustable',!merged&&n>=2)
+ if(merged||n<2){
+  $('titles').style.paddingRight=''
+  return
+ }
+ const key='strata.columns.'+n
+ columns=links.map((link,i)=>({link,offset:Number(localStorage.getItem(key+'.'+i))||0}))
+ for(let i=0;i<n-1;i++){
+  const col=columns[i],next=columns[i+1]
+  const measure=()=>[col.width,col.min,col.width+next.width-next.min]
+  function move(value){
+   const [now,min,max]=measure(),delta=clamp(value,min,max)-now
+   col.offset=now-col.base+delta
+   next.offset=next.width-next.base-delta
+   for(const j of [i,i+1])localStorage.setItem(key+'.'+j,columns[j].offset)
+   layoutColumns()
+  }
+  function reset(){
+   columns.forEach((c,j)=>{c.offset=0;localStorage.removeItem(key+'.'+j)})
+   layoutColumns()
+  }
+  col.grip=separator('Column '+(i+1)+' width',measure,move,reset)
+  col.link.after(col.grip)
+ }
+ layoutColumns()
+}
+function layoutColumns(){
+ if(!columns.length)return
+ const n=columns.length,base=Math.max(n>2?310:160,$('paper').clientWidth/n)
+ const min=Math.min(220,base*.75)
+ // Scale saved differences together so every column stays readable after a resize.
+ const mean=columns.reduce((sum,c)=>sum+c.offset,0)/n
+ const scale=Math.min(1,...columns.map(c=>c.offset<mean?(base-min)/(mean-c.offset):1))
+ for(const c of columns){
+  c.min=min;c.base=base;c.width=base+(c.offset-mean)*scale
+  c.link.style.flex='0 0 '+c.width+'px'
+ }
+ article.style.setProperty('--tracks',columns.map(c=>c.width+'px').join(' '))
+ $('titles').style.paddingRight=($('paper').offsetWidth-$('paper').clientWidth)+'px'
+ $('titles').scrollLeft=$('paper').scrollLeft
+ columns.forEach(c=>c.grip?.update())
+}
+new ResizeObserver(layoutColumns).observe($('paper'))
+
 load(Object.fromEntries(new URLSearchParams(location.search)))
 if(innerWidth<=1100) main.classList.add('noNav')
 if(innerWidth<=860) main.classList.add('noSide')
