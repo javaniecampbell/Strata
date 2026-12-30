@@ -342,9 +342,12 @@ function setupColumns(){
   const measure=()=>[col.width,col.min,col.width+next.width-next.min]
   function move(value){
    const [now,min,max]=measure(),delta=clamp(value,min,max)-now
-   col.offset=now-col.base+delta
-   next.offset=next.width-next.base-delta
-   for(const j of [i,i+1])localStorage.setItem(key+'.'+j,columns[j].offset)
+   if(!delta)return
+   // Rebase every saved width to the same visible scale before adjusting the pair.
+   columns.forEach((c,j)=>{
+    c.offset=c.width-c.base+(j===i?delta:j===i+1?-delta:0)
+    localStorage.setItem(key+'.'+j,c.offset)
+   })
    layoutColumns()
   }
   function reset(){
